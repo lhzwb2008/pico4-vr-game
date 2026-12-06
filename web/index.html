@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>Orb Blaster · PICO 4 WebXR Demo</title>
+  <link rel="icon" href="data:," />
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #05060f; color: #e8ecff;
+      font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+    #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      pointer-events: none; }
+    .card { pointer-events: auto; max-width: 520px; margin: 16px; padding: 24px 28px; border-radius: 16px;
+      background: rgba(12, 16, 40, 0.82); border: 1px solid rgba(120, 160, 255, 0.35); line-height: 1.6; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    p { margin: 6px 0; font-size: 15px; color: #c3cbef; }
+    button { margin-top: 14px; padding: 12px 22px; font-size: 17px; border: 0; border-radius: 10px;
+      background: #4d7cff; color: #fff; cursor: pointer; }
+    button:disabled { background: #444a66; cursor: not-allowed; }
+    button.secondary { background: transparent; border: 1px solid #4d7cff; color: #b9c8ff; margin-left: 8px; }
+    #status { font-size: 13px; color: #8f9bd0; margin-top: 10px; }
+    #overlay.hidden .card { display: none; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="overlay">
+    <div class="card">
+      <h1>Orb Blaster</h1>
+      <p>60 秒内用手柄激光击碎光球，越快连击倍数越高。</p>
+      <p>蓝球 +10 · 金球 +30 · <span style="color:#ff6b6b">红球是炸弹 -20</span></p>
+      <p>VR：扣扳机射击（手势追踪下捏合食指和拇指）。桌面：鼠标点击射击。</p>
+      <button id="enter-vr" disabled>检测 VR 支持中…</button>
+      <button id="play-desktop" class="secondary">桌面试玩</button>
+      <div id="status"></div>
+    </div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
