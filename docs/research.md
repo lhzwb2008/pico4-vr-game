@@ -8,7 +8,7 @@
 2. **PICO 4 用不了新的 PICO OS 6 / Spatial SDK。** PICO 2026 年主推的 AI 工具链（PICO CLI、Spatial SDK、模拟器）主要面向 OS 6 和新头显 Project Swan，OS 6 不会推送到 2022 年发布的 PICO 4。在你的 PICO 4 上能跑的是 Unity XR 项目和 WebXR 网页。
 3. **个人开发者现在可以自助上架收费应用。** PICO 从 2025 年 4 月起允许个人开发者在开发者后台自己发布免费或付费应用，支持付费下载、内购、DLC 和订阅。分成比例没有写在公开条款里，开通付费时需要另签协议。
 4. **中国大陆区要注意版号。** 在中国大陆发行游戏一般需要国家新闻出版署的网络游戏出版物号（版号），个人基本拿不到。如果你的 PICO 4 是国行版本，现实路线是先在海外区（PICO 全球商店）上架，或在国内只发免费、非游戏类的体验（待确认 PICO 国内商店的具体要求）。
-5. **赚钱要有合理预期。** PICO 的用户量明显小于 Meta Quest，独立小游戏的销量通常不大。更稳的做法是同一个 Unity 项目同时发 PICO、Meta Quest 和 Steam（都基于 OpenXR），并关注 PICO 的开发者活动奖金（第 6 节）。
+5. **赚钱要有合理预期。** PICO 的用户量明显小于 Meta Quest，独立小游戏的销量通常不大。更稳的做法是同一个 Unity 项目同时发 PICO、Meta Quest 和 Steam（都基于 OpenXR），并关注 PICO 的开发者活动奖金（第 6 节，注意 2026 年底这场 AI 比赛不对中国大陆居民开放领奖）。
 
 ## 2. 设备与系统现状
 
@@ -91,7 +91,7 @@
 | 付费下载 | 最直接。小型街机类 VR 游戏常见定价在几美元到十几美元 |
 | 内购 / DLC / 订阅 | PICO SDK 支持，适合关卡包、皮肤 |
 | 多平台发行 | 同一个 Unity 项目用 OpenXR 同时发 Meta Quest、Steam、PICO，用户量会大很多 |
-| PICO 开发者活动 | 2026 年 11 月 18 日到 2027 年 2 月 1 日有 **PICO Space Program「Build with AI」比赛**，总奖金 5 万美元，32 个奖项，从 500 到 1 万美元。要求做 PICO OS 6 的空间应用（Kotlin 或 Unity），可以完全在模拟器上开发，不需要新头显；只限部分国家和地区参加，需先确认中国大陆是否有资格（[Auganix 报道](https://www.auganix.org/xr-news-pico-build-with-ai-competition/)） |
+| PICO 开发者活动 | 2026 年 11 月 18 日到 2027 年 2 月 1 日有 **PICO Space Program「Build with AI」比赛**，总奖金 5.1 万美元。要求做 PICO OS 6 的空间应用（Kotlin 或 Unity），只接受模拟器上运行的作品，不需要头显。**只有美国、加拿大（魁北克除外）、欧盟/欧洲经济区、英国、瑞士、土耳其和部分欧洲国家的合法居民能参赛领奖，中国大陆、港澳台居民都不在名单内**；这些地区的人只能作为“非合格成员”加入由合格居民带队的团队，可以参与开发，但拿不到奖金和决赛差旅（[官方规则](https://pico-space-program.devpost.com/rules)） |
 | Vibe Lab 激励 | PICO 给 AI / vibe coding 创作者的官方社区，提供曝光、奖励和技术支持（[发行页面](https://developer.picoxr.com/distribute/)） |
 
 适合 AI 辅助的个人 VR 游戏类型：单局几分钟的街机游戏（射击、节奏、躲避）、健身类、MR 休闲小游戏（PICO 4 支持彩色透视）。这类游戏的美术可以做得简单，玩法和手感更重要，而玩法和手感正好可以用 WebXR 原型快速迭代。
