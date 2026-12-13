@@ -337,6 +337,7 @@ namespace OrbBlaster
         public void SetBossBar(float v) { hud.SetBoss(v); }
         public void Toast(string text)
         {
+            if (stage != Stage.Playing) return;
             toast.Show(new Vector3(0f, 4.4f, 4.6f), (text, 44, "#e8f6ff"));
             toastT = 2.6f;
         }
@@ -490,7 +491,7 @@ namespace OrbBlaster
 
         void EnterResult(bool won)
         {
-            hud.Hide(); toast.Hide(); ClearMenu(); ClearOrbs();
+            hud.Hide(); toast.Hide(); ClearMenu(); ClearOrbs(); boss.End(); toastT = 0f;
             SetStage(won ? Stage.Won : Stage.Lost);
             bloomTarget = won ? 1f : 0.25f;
             var top = new Vector3(0f, 4.0f, 3.8f);

@@ -185,7 +185,7 @@ namespace OrbBlaster
         readonly Image[] pearls = new Image[5];
         readonly RectTransform timeTrack;
         static readonly Vector3 MainPos = new Vector3(0f, 3.2f, 4.6f);
-        static readonly Vector3 BossPos = new Vector3(0f, 3.85f, 4.6f);
+        static readonly Vector3 BossPos = new Vector3(0f, 4.35f, 4.6f);
         float lastScore = -1, lastCombo = -1;
 
         public PlayHud(Camera cam)
