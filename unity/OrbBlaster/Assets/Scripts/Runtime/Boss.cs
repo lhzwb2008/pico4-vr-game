@@ -1,35 +1,30 @@
-// Level 3 boss: the Abyssal Angler (深渊鮟鱇).
-// Loop: it spits waves of Murk bubbles, then its lure lights up for a few seconds. Hit the lure only while it glows.
-// Three phases (by health) make waves faster and add shielded and splitting bubbles. When defeated it becomes a whale of light.
-using System.Collections.Generic;
+// Level 3: the Lonely Angler (孤独的鮟鱇). It is not an enemy. Its little lantern has gone dark; rest your light on the
+// lantern and it warms up, its face softens, and at the end it becomes a gentle whale of light.
 using UnityEngine;
 
 namespace OrbBlaster
 {
     public sealed class Boss
     {
-        enum S { Idle, Intro, Attack, Telegraph, Exposed, Dying, Dead }
+        enum S { Idle, Intro, Watch, Dying, Dead }
 
         readonly OrbBlasterGame g;
-        readonly Transform root, lure, shell, haloT, auraT, eyeL, eyeR;
-        readonly Material bodyMat, lureMat, haloMat, auraMat, eyeMat, shellMat, teethMat, stalkMat;
+        readonly Transform root, lure, haloT, auraT;
+        readonly Material bodyMat, lureMat, haloMat, auraMat, teethMat, stalkMat;
         readonly LineRenderer stalk;
         readonly GameObject teeth;
 
         static readonly Vector3 BodyPos = new Vector3(0f, 2.5f, 14.8f);
         static readonly Vector3 LureBase = new Vector3(0f, 4.2f, 10.4f);
-        static readonly float[] AttackLen = { 7.5f, 6.5f, 6f };
-        static readonly float[] ExposeLen = { 4.2f, 3.8f, 3.4f };
-        static readonly float[] WaveGap = { 2.7f, 2.1f, 1.7f };
 
         S s = S.Idle;
-        float sT, hp = 100f, waveT, flash, lureGlow, aliveT;
-        int phase = 1, waveNo;
+        float sT, aliveT, warmth, warmthShown, pulseT;
+        int milestone;
         Vector3 lurePos = LureBase;
 
         public bool Active => s != S.Idle;
-        public bool Exposed => s == S.Exposed || (s == S.Telegraph && lureGlow > 0.6f);
-        public float Hp01 => hp / 100f;
+        public float Warmth => warmth;
+        public bool Finished => s == S.Dead || s == S.Dying;
         public Vector3 LurePos => lurePos;
 
         public Boss(OrbBlasterGame game)
@@ -51,15 +46,8 @@ namespace OrbBlaster
             teeth.AddComponent<MeshFilter>().sharedMesh = MakeTeeth();
             teeth.AddComponent<MeshRenderer>().sharedMaterial = teethMat;
 
-            eyeMat = new Material(Resources.Load<Material>("OB_Sprite")) { color = new Color(0.55f, 0.9f, 1f, 1f) };
-            eyeL = Part("Eye L", ico, eyeMat, new Vector3(-2.1f, 3.7f, 11.9f), Vector3.one * 0.55f);
-            eyeR = Part("Eye R", ico, eyeMat, new Vector3(2.1f, 3.7f, 11.9f), Vector3.one * 0.55f);
-
             lureMat = new Material(Resources.Load<Material>("OB_Lure"));
             lure = Part("Lure", ico, lureMat, LureBase, Vector3.one * 0.95f);
-            shellMat = new Material(Resources.Load<Material>("OB_Bubble"));
-            shellMat.SetColor("_Color", new Color(0.55f, 0.75f, 1f, 1f));
-            shell = Part("LureShell", ico, shellMat, LureBase, Vector3.one * 1.3f);
 
             haloMat = Glow.Halo(new Color(1f, 0.9f, 0.6f), 0.6f);
             haloT = Quad("LureHalo", haloMat, 4f);
@@ -104,29 +92,22 @@ namespace OrbBlaster
 
         static Mesh MakeTeeth()
         {
-            var v = new List<Vector3>(); var c = new List<Color32>(); var t = new List<int>();
-            void Tooth(Vector3 b, float dirY, float w, float h)
+            var b = new MeshBuilder();
+            void Tooth(Vector3 p, float dirY, float w, float h)
             {
-                int k = v.Count;
-                v.Add(b + new Vector3(-w, 0, -w)); v.Add(b + new Vector3(w, 0, -w)); v.Add(b + new Vector3(w, 0, w)); v.Add(b + new Vector3(-w, 0, w));
-                v.Add(b + new Vector3(0, dirY * h, 0));
-                for (int i = 0; i < 5; i++) c.Add(new Color32(232, 244, 255, 255));
-                t.AddRange(new[] { k, k + 1, k + 4, k + 1, k + 2, k + 4, k + 2, k + 3, k + 4, k + 3, k, k + 4 });
+                var c = new Color32(250, 246, 235, 255);
+                int k0 = b.Add(p + new Vector3(-w, 0, -w), Vector3.up, c, Vector2.zero), k1 = b.Add(p + new Vector3(w, 0, -w), Vector3.up, c, Vector2.zero);
+                int k2 = b.Add(p + new Vector3(w, 0, w), Vector3.up, c, Vector2.zero), k3 = b.Add(p + new Vector3(-w, 0, w), Vector3.up, c, Vector2.zero);
+                int k4 = b.Add(p + new Vector3(0, dirY * h, 0), Vector3.up, c, Vector2.zero);
+                b.Tri(k0, k1, k4); b.Tri(k1, k2, k4); b.Tri(k2, k3, k4); b.Tri(k3, k0, k4);
             }
-            for (int i = 0; i < 13; i++)
+            // Small, rounded-looking teeth: a shy smile rather than a threat.
+            for (int i = 0; i < 9; i++)
             {
-                float x = Mathf.Lerp(-2.6f, 2.6f, i / 12f);
-                float z = 11.75f - 0.4f * (1f - (x / 2.8f) * (x / 2.8f));
-                Tooth(new Vector3(x, 2.45f, z), -1f, 0.13f, 0.5f + 0.12f * ((i % 2) == 0 ? 1 : 0));
+                float x = Mathf.Lerp(-2.2f, 2.2f, i / 8f);
+                Tooth(new Vector3(x, 2.4f, 11.78f - 0.35f * (1f - (x / 2.5f) * (x / 2.5f))), -1f, 0.15f, 0.32f);
             }
-            for (int i = 0; i < 11; i++)
-            {
-                float x = Mathf.Lerp(-2.3f, 2.3f, i / 10f);
-                float z = 10.95f - 0.25f * (1f - (x / 2.5f) * (x / 2.5f));
-                Tooth(new Vector3(x, 1.35f, z), 1f, 0.12f, 0.42f);
-            }
-            var m = new Mesh { name = "Teeth", vertices = v.ToArray(), colors32 = c.ToArray(), triangles = t.ToArray() };
-            m.RecalculateBounds();
+            var m = b.ToMesh("Teeth");
             return m;
         }
 
@@ -134,20 +115,17 @@ namespace OrbBlaster
         public void Begin()
         {
             root.gameObject.SetActive(true);
-            hp = 100f; phase = 1; waveNo = 0; flash = 0f; lureGlow = 0f; aliveT = 0f;
-            bodyMat.SetColor("_Color", new Color(0.22f, 0.27f, 0.52f, 1f));
+            warmth = warmthShown = 0f; aliveT = 0f; milestone = 0; pulseT = 0f;
+            bodyMat.SetColor("_Color", new Color(0.26f, 0.32f, 0.58f, 1f));
             bodyMat.SetFloat("_Emission", 0f);
-            bodyMat.SetFloat("_Face", 1f);
-            eyeL.gameObject.SetActive(false); eyeR.gameObject.SetActive(false);
+            bodyMat.SetFloat("_Face", 4f); // sleepy, a little sad
             teeth.SetActive(true);
             teethMat.color = Color.white;
-            eyeMat.color = new Color(0.55f, 0.9f, 1f, 1f);
             auraT.localScale = Vector3.zero;
             lure.gameObject.SetActive(true);
-            shell.gameObject.SetActive(true);
             root.position = new Vector3(0f, -4f, 3f);
             s = S.Intro; sT = 0f;
-            g.SetBossBar(1f);
+            g.SetBossBar(0f);
         }
 
         public void End()
@@ -156,55 +134,41 @@ namespace OrbBlaster
             root.gameObject.SetActive(false);
         }
 
-        // ---------- hits ----------
+        /// <summary>Does a light ray rest on the lantern? (generous radius so a gentle aim is enough)</summary>
         public bool RayLure(Ray ray, float slop, out float t)
         {
             t = 0f;
-            if (s == S.Idle || s == S.Intro || s == S.Dying || s == S.Dead) return false;
-            var oc = ray.origin - lurePos;
-            float b = Vector3.Dot(oc, ray.direction);
-            float r = 0.5f * slop;
-            float c = Vector3.Dot(oc, oc) - r * r;
-            float disc = b * b - c;
-            if (disc < 0f) return false;
-            t = -b - Mathf.Sqrt(disc);
-            if (t < 0f) t = -b + Mathf.Sqrt(disc);
-            return t >= 0f;
+            if (s != S.Watch) return false;
+            var oc = lurePos - ray.origin;
+            float along = Vector3.Dot(oc, ray.direction);
+            if (along < 0.5f) return false;
+            float perp = (oc - ray.direction * along).magnitude;
+            t = along;
+            return perp < 0.5f * slop + along * 0.03f;
         }
 
-        /// <returns>true if the lure took damage.</returns>
-        public bool HitLure(bool perfect)
+        /// <summary>Called every frame the light rests on the lantern; ~22 seconds of light warms it fully.</summary>
+        public void Warm(float dt) { AddWarmth(dt / 22f); pulseT = 0.2f; }
+
+        /// <summary>A pulse of light landed on the lantern: it brightens for a moment.</summary>
+        public void Pulse() { pulseT = 0.35f; }
+
+        public void AddWarmth(float amount)
         {
-            if (!Exposed)
-            {
-                g.PlaySfx(g.Sound.Clink);
-                g.Float(lurePos + Vector3.up * 0.6f, "护盾 Shielded", UiKit.Hex("#9fb6c8"), 0.8f);
-                return false;
-            }
-            float dmg = perfect ? 12f : 8f;
-            hp = Mathf.Max(0f, hp - dmg);
-            flash = 1f;
-            g.PlaySfx(g.Sound.BossHit);
-            g.Burst(lurePos, new Color(1f, 0.9f, 0.55f), 36);
-            g.Float(lurePos + Vector3.up * 0.7f, "-" + Mathf.RoundToInt(dmg), UiKit.Hex("#ffe9b0"), 1.2f);
-            g.SetBossBar(hp / 100f);
-            int np = hp > 66f ? 1 : hp > 33f ? 2 : 3;
-            if (hp <= 0f) Die();
-            else if (np != phase)
-            {
-                phase = np;
-                g.Toast("它在颤抖…… It trembles…");
-            }
-            return true;
+            if (s != S.Watch) return;
+            warmth = Mathf.Min(1f, warmth + amount);
+            g.SetBossBar(warmth);
+            if (milestone < 1 && warmth >= 0.33f) { milestone = 1; g.Toast("它的小灯亮了一点点。 Its little lantern is warming up."); g.PlaySfx(g.Sound.Heal); }
+            else if (milestone < 2 && warmth >= 0.66f) { milestone = 2; g.Toast("它好像在微笑了。 It seems to be smiling."); g.PlaySfx(g.Sound.Heal); }
+            if (warmth >= 1f) Finish();
         }
 
-        void Die()
+        void Finish()
         {
             s = S.Dying; sT = 0f;
-            g.ClearOrbs();
+            g.ClearCreatures();
             g.PlaySfx(g.Sound.Defeat);
             g.Burst(lurePos, new Color(1f, 0.95f, 0.7f), 90);
-            shell.gameObject.SetActive(false);
         }
 
         // ---------- per frame ----------
@@ -212,49 +176,35 @@ namespace OrbBlaster
         {
             if (s == S.Idle) return;
             sT += dt; aliveT += dt;
-            flash = Mathf.Max(0f, flash - dt * 3f);
+            pulseT = Mathf.Max(0f, pulseT - dt);
+            warmthShown = Mathf.MoveTowards(warmthShown, warmth, dt * 0.4f);
+            float w = warmthShown;
 
-            // Idle bob.
-            float bob = Mathf.Sin(aliveT * 0.6f) * 0.2f;
-            if (s != S.Intro && s != S.Dying && s != S.Dead) root.position = new Vector3(0f, bob, 0f);
+            float bob = Mathf.Sin(aliveT * 0.5f) * 0.2f;
+            if (s == S.Watch) root.position = new Vector3(0f, bob, 0f);
 
             switch (s)
             {
                 case S.Intro:
                 {
-                    float u = Mathf.Clamp01(sT / 4.5f);
+                    float u = Mathf.Clamp01(sT / 5f);
                     float e = u * u * (3f - 2f * u);
                     root.position = Vector3.Lerp(new Vector3(0f, -4f, 3f), Vector3.zero, e);
-                    if (sT >= 5f) { s = S.Attack; sT = 0f; waveT = 0.8f; g.Toast("它醒了！ It wakes!"); }
+                    if (sT >= 5.5f) { s = S.Watch; sT = 0f; g.Toast("它在看着你。往它的小灯送一团团光吧。 It is watching you. Send pulses of light to its lantern."); }
                     break;
                 }
-                case S.Attack:
-                    lureGlow = Mathf.MoveTowards(lureGlow, 0f, dt * 2f);
-                    waveT -= dt;
-                    if (waveT <= 0f) { SpawnWave(); waveT = WaveGap[phase - 1]; }
-                    if (sT >= AttackLen[phase - 1]) { s = S.Telegraph; sT = 0f; g.PlaySfx(g.Sound.LureOn); g.Toast("钓灯亮了！ The lure glows!"); }
-                    break;
-                case S.Telegraph:
-                    lureGlow = Mathf.MoveTowards(lureGlow, 1f, dt * 1.2f);
-                    if (sT >= 1f) { s = S.Exposed; sT = 0f; }
-                    break;
-                case S.Exposed:
-                    lureGlow = 1f;
-                    if (sT >= ExposeLen[phase - 1]) { s = S.Attack; sT = 0f; waveT = 0.7f; }
-                    break;
                 case S.Dying:
                 {
                     float u = Mathf.Clamp01(sT / 6.5f);
-                    bodyMat.SetColor("_Color", Color.Lerp(new Color(0.22f, 0.27f, 0.52f), new Color(0.55f, 0.95f, 1f), u));
-                    bodyMat.SetFloat("_Emission", u * 0.8f);
-                    if (u > 0.3f) bodyMat.SetFloat("_Face", 2f);
-                    teethMat.color = new Color(1f, 1f, 1f, 1f - u);
-                    lureGlow = 1f - u;
+                    bodyMat.SetColor("_Color", Color.Lerp(new Color(0.5f, 0.85f, 0.9f), new Color(0.65f, 0.98f, 1f), u));
+                    bodyMat.SetFloat("_Emission", 0.45f + u * 0.45f);
+                    bodyMat.SetFloat("_Face", 2f);
+                    teethMat.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - u * 2f));
                     root.position = new Vector3(0f, bob + u * 2.5f, u * 3f);
-                    auraT.localScale = Vector3.one * (u * 22f);
+                    auraT.localScale = Vector3.one * (u * 24f);
                     auraMat.SetColor("_TintColor", new Color(0.4f, 1f, 0.9f, 1f) * (0.5f * u));
                     if (Random.value < dt * 9f)
-                        g.Burst(BodyPos + new Vector3(Random.Range(-4f, 4f), Random.Range(-1.5f, 2.5f), Random.Range(-3f, 3f)), new Color(0.5f, 1f, 0.95f), 10);
+                        g.Burst(BodyPos + new Vector3(Random.Range(-4f, 4f), Random.Range(-1.5f, 2.5f), Random.Range(-3f, 3f)), new Color(0.6f, 1f, 0.95f), 10);
                     if (sT >= 6.5f) { s = S.Dead; g.OnBossDefeated(); }
                     break;
                 }
@@ -263,30 +213,30 @@ namespace OrbBlaster
                     break;
             }
 
-            // Lure and stalk.
-            float swayAmp = phase == 1 ? 0.4f : phase == 2 ? 1.0f : 1.6f;
-            lurePos = LureBase + root.position + new Vector3(Mathf.Sin(aliveT * 0.7f) * swayAmp, Mathf.Sin(aliveT * 1.1f) * 0.15f, 0f);
+            // The body brightens and relaxes with the lantern's warmth.
+            if (s == S.Watch || s == S.Intro)
+            {
+                bodyMat.SetColor("_Color", Color.Lerp(new Color(0.26f, 0.32f, 0.58f), new Color(0.45f, 0.78f, 0.88f), w));
+                bodyMat.SetFloat("_Emission", w * 0.4f);
+                bodyMat.SetFloat("_Face", w > 0.5f ? 2f : 4f);
+                teethMat.color = new Color(1f, 1f, 1f, Mathf.Clamp01(1f - (w - 0.3f) * 2f));
+            }
+
+            // Lantern and stalk.
+            lurePos = LureBase + root.position + new Vector3(Mathf.Sin(aliveT * 0.45f) * 0.5f, Mathf.Sin(aliveT * 0.9f) * 0.12f, 0f);
             lure.position = lurePos;
-            shell.position = lurePos;
-            float shellS = Mathf.Lerp(1.3f, 0.01f, lureGlow);
-            shell.localScale = Vector3.one * shellS;
-            shell.gameObject.SetActive(s != S.Dying && s != S.Dead && lureGlow < 0.98f);
-            float pulse = 1f + 0.12f * Mathf.Sin(aliveT * 8f) * lureGlow;
-            lure.localScale = Vector3.one * (0.95f * pulse * (1f + flash * 0.3f));
+            float glowAmt = Mathf.Clamp01(0.18f + 0.82f * w + (pulseT > 0f ? 0.15f : 0f)) * (s == S.Dying ? Mathf.Clamp01(1f - sT / 6.5f) + 0.4f : 1f);
+            float breathe = 1f + 0.08f * Mathf.Sin(aliveT * (1.2f + w * 2f));
+            lure.localScale = Vector3.one * (0.95f * breathe);
             var warm = new Color(1f, 0.85f, 0.45f);
-            var dim = new Color(0.1f, 0.16f, 0.28f);
-            lureMat.SetColor("_Color", Color.Lerp(dim, warm, lureGlow));
-            lureMat.SetFloat("_Emission", Mathf.Lerp(0.1f, 1.3f, lureGlow));
+            var dim = new Color(0.16f, 0.22f, 0.36f);
+            lureMat.SetColor("_Color", Color.Lerp(dim, warm, glowAmt));
+            lureMat.SetFloat("_Emission", Mathf.Lerp(0.05f, 1.3f, glowAmt));
             haloT.position = lurePos;
             haloT.rotation = g.Cam.transform.rotation;
-            haloT.localScale = Vector3.one * Mathf.Lerp(1.2f, 4.2f, lureGlow) * (1f + 0.1f * Mathf.Sin(aliveT * 6f));
-            haloMat.SetColor("_TintColor", Color.Lerp(new Color(0.35f, 0.5f, 0.75f), new Color(1f, 0.9f, 0.55f), lureGlow) * Mathf.Lerp(0.25f, 0.8f, lureGlow));
+            haloT.localScale = Vector3.one * Mathf.Lerp(1.6f, 5.2f, glowAmt) * breathe;
+            haloMat.SetColor("_TintColor", Color.Lerp(new Color(0.35f, 0.5f, 0.75f), new Color(1f, 0.9f, 0.55f), glowAmt) * Mathf.Lerp(0.3f, 0.85f, glowAmt));
             auraT.rotation = g.Cam.transform.rotation;
-
-            if (s != S.Dying && s != S.Dead)
-            {
-                bodyMat.SetFloat("_Emission", flash * 0.6f);
-            }
 
             var p0 = new Vector3(0f, 4.9f, 13.0f) + root.position;
             var p1 = new Vector3(0f, 6.9f, 12.0f) + root.position;
@@ -295,44 +245,6 @@ namespace OrbBlaster
                 float u = i / 13f;
                 var a = Vector3.Lerp(p0, p1, u); var b = Vector3.Lerp(p1, lurePos, u);
                 stalk.SetPosition(i, Vector3.Lerp(a, b, u));
-            }
-        }
-
-        // ---------- attacks ----------
-        void SpawnWave()
-        {
-            waveNo++;
-            float spd = 2.1f + 0.45f * phase;
-            const float r0 = 11.0f;
-            float y0 = 2.0f + Random.value * 0.5f;
-
-            void One(OrbKind k, float az1)
-            {
-                var o = g.SpawnPath(k, r0, 0f, az1, y0, 0.9f + Random.value * 1.5f, spd, 0f);
-                if (o != null) o.Life = 20f;
-            }
-            void Fan(int n, System.Func<int, OrbKind> kindOf, float spread)
-            {
-                for (int i = 0; i < n; i++)
-                    One(kindOf(i), n == 1 ? 0f : Mathf.Lerp(-spread, spread, i / (float)(n - 1)));
-            }
-
-            if (phase == 1)
-            {
-                Fan(3 + (waveNo % 2), i => OrbKind.Murk, 0.5f);
-                if (waveNo % 3 == 0) One(OrbKind.Jelly, (Random.value < 0.5f ? -1f : 1f) * 0.9f);
-            }
-            else if (phase == 2)
-            {
-                if (waveNo % 2 == 0) Fan(5, i => i == 2 ? OrbKind.Shield : OrbKind.Murk, 0.6f);
-                else Fan(4, i => OrbKind.Murk, 0.85f);
-                if (waveNo % 4 == 0) One(OrbKind.Jelly, (Random.value < 0.5f ? -1f : 1f) * 0.9f);
-            }
-            else
-            {
-                if (waveNo % 2 == 0) Fan(5, i => (i == 1 || i == 3) ? OrbKind.Splitter : OrbKind.Murk, 0.65f);
-                else Fan(7, i => i == 3 ? OrbKind.Shield : OrbKind.Murk, 0.95f);
-                if (waveNo % 4 == 0) One(OrbKind.Jelly, (Random.value < 0.5f ? -1f : 1f) * 0.9f);
             }
         }
     }

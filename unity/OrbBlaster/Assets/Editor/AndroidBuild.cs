@@ -22,8 +22,8 @@ public static class AndroidBuild
         BuildScripts.PrepareProject();
         PlayerSettings.companyName = "KakaLuote";
         PlayerSettings.productName = "深海萤光 Abyssal Glow";
-        PlayerSettings.bundleVersion = "1.0.0";
-        PlayerSettings.Android.bundleVersionCode = 1;
+        PlayerSettings.bundleVersion = "2.1.0";
+        PlayerSettings.Android.bundleVersionCode = 21;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageId);
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

@@ -10,20 +10,20 @@ namespace OrbBlaster
 
         readonly struct Note
         {
-            public readonly float Freq, Dur, Vol, To, Delay;
+            public readonly float Freq, Dur, Vol, To, Delay, Attack;
             public readonly Wave Type;
-            public Note(float freq, float dur, Wave type, float vol, float to = 0f, float delay = 0f)
-            { Freq = freq; Dur = dur; Type = type; Vol = vol; To = to; Delay = delay; }
+            public Note(float freq, float dur, Wave type, float vol, float to = 0f, float delay = 0f, float attack = 0.004f)
+            { Freq = freq; Dur = dur; Type = type; Vol = vol; To = to; Delay = delay; Attack = attack; }
         }
 
         const int Rate = 44100;
 
-        public readonly AudioClip Shot, Gold, Oops, Hurt, Heal, Perfect, Select, LureOn, BossHit, Clink, Defeat, Start, Win, Lose;
+        public readonly AudioClip Shot, Gold, Oops, Hurt, Heal, Perfect, Select, LureOn, BossHit, Clink, Defeat, Start, Win, Lose, Pop, Hum, Wake;
         readonly AudioClip[] hit = new AudioClip[5];
 
         public Sfx()
         {
-            Shot = Make("shot", new Note(500f, 0.09f, Wave.Sine, 0.14f, 1100f));
+            Shot = Make("shot", new Note(420f, 0.22f, Wave.Sine, 0.24f, 760f, 0f, 0.025f), new Note(1290f, 0.26f, Wave.Sine, 0.07f, 1900f, 0.035f, 0.03f), new Note(640f, 0.3f, Wave.Triangle, 0.05f, 960f, 0.02f, 0.04f));
             Gold = Make("gold", new Note(880f, 0.14f, Wave.Triangle, 0.18f), new Note(1320f, 0.16f, Wave.Triangle, 0.18f, 0f, 0.07f), new Note(1760f, 0.22f, Wave.Sine, 0.14f, 0f, 0.14f));
             Oops = Make("oops", new Note(240f, 0.3f, Wave.Sine, 0.25f, 120f));
             Hurt = Make("hurt", new Note(220f, 0.5f, Wave.Sine, 0.28f, 110f), new Note(165f, 0.5f, Wave.Sine, 0.2f, 80f, 0.05f));
@@ -44,10 +44,32 @@ namespace OrbBlaster
                        new Note(784f, 0.3f, Wave.Triangle, 0.18f, 0f, 0.28f), new Note(1046f, 0.8f, Wave.Sine, 0.18f, 0f, 0.42f));
             Lose = Make("lose", new Note(392f, 0.4f, Wave.Triangle, 0.16f), new Note(330f, 0.4f, Wave.Triangle, 0.16f, 0f, 0.2f),
                         new Note(262f, 0.8f, Wave.Sine, 0.16f, 0f, 0.4f));
+            Pop = Make("pop", new Note(780f, 0.09f, Wave.Sine, 0.1f, 1180f, 0f, 0.012f));
+            Wake = Make("wake", new Note(523f, 0.35f, Wave.Sine, 0.14f, 0f, 0f, 0.02f), new Note(784f, 0.45f, Wave.Sine, 0.12f, 0f, 0.1f, 0.02f), new Note(1046f, 0.7f, Wave.Sine, 0.1f, 0f, 0.2f, 0.02f));
+            Hum = MakeHum();
             // Pentatonic pitches so rapid hits sound like a wind chime.
             float[] pent = { 523.25f, 587.33f, 659.25f, 783.99f };
             for (int m = 1; m <= 4; m++)
                 hit[m] = Make("hit" + m, new Note(pent[m - 1], 0.22f, Wave.Triangle, 0.2f, pent[m - 1] * 1.5f), new Note(pent[m - 1] * 2f, 0.28f, Wave.Sine, 0.08f, 0f, 0.03f));
+        }
+
+        /// <summary>A soft glockenspiel-like bell at the given pitch.</summary>
+        public static AudioClip Bell(string name, float f)
+        {
+            return Make(name, new Note(f, 1.6f, Wave.Sine, 0.22f, 0f, 0f, 0.006f), new Note(f * 2.01f, 1.1f, Wave.Sine, 0.07f, 0f, 0f, 0.006f), new Note(f * 3.0f, 0.5f, Wave.Sine, 0.025f, 0f, 0f, 0.006f));
+        }
+
+        // A two-second loop of a warm open fifth; all partials are whole numbers of Hz so it loops without a click.
+        static AudioClip MakeHum()
+        {
+            int n = 2 * Rate;
+            var d = new float[n];
+            float[] fr = { 220f, 330f, 440f, 660f }, am = { 0.5f, 0.35f, 0.2f, 0.08f };
+            for (int k = 0; k < fr.Length; k++)
+                for (int i = 0; i < n; i++) d[i] += Mathf.Sin(2f * Mathf.PI * fr[k] * i / Rate) * am[k] * 0.5f;
+            var c = AudioClip.Create("hum", n, 1, Rate, false);
+            c.SetData(d, 0);
+            return c;
         }
 
         public AudioClip Hit(int mult) => hit[Mathf.Clamp(mult, 1, 4)];
@@ -70,7 +92,7 @@ namespace OrbBlaster
                     float f = n.To > 0f ? n.Freq * Mathf.Pow(n.To / n.Freq, k) : n.Freq;
                     phase += 2.0 * System.Math.PI * f / Rate;
                     float gain = n.Vol * Mathf.Pow(0.0001f / n.Vol, k);
-                    float attack = Mathf.Min(1f, tt / 0.004f); // avoid clicks
+                    float attack = Mathf.Min(1f, tt / n.Attack); // avoid clicks
                     data[start + i] += Osc(n.Type, phase) * gain * attack;
                 }
             }

@@ -1,15 +1,15 @@
-# Vibe Lab 发布表单（深海萤光 Abyssal Glow 1.0.0）
+# Vibe Lab 发布表单（深海萤光 Abyssal Glow 2.1.0）
 
 | 字段 | 填写内容 |
 |---|---|
 | GitHub 仓库地址 | https://github.com/lhzwb2008/abyssal-glow-android |
-| GitHub Commit ID | b12d870c25335164cdb700b07704c74bd97bdcc7 |
+| GitHub Commit ID | 6b887c59c5d10205088461986724d38b0edb4fbe |
 | 仓库可见性 | 私有（按表单提示添加 Deploy Key，标题 PICO Vibe Lab，只读） |
-| 技术栈 | Unity |
+| 技术栈 | Unity（Vibe Lab 使用包名 com.kakaluote.abyssalglow.vibelab，商店版为 com.kakaluote.abyssalglow） |
 | 内容分类 | 游戏 |
 | 特性标签 | 支持手柄 |
 | 内容标签 | 休闲益智、动作射击 |
-| 版本名称 | V1.0.0 |
+| 版本名称 | V2.1.0 |
 | AI IDE / 创作工具 | 其他：Kiro |
 | 主要 AI 模型 | Claude |
 | 作品名称 | 深海萤光 Abyssal Glow |
@@ -32,7 +32,9 @@
 
 ## 版本说明
 
-V1.0.0 首个版本：三个关卡（含 Boss 战）、星级评价、灯塔能量机制、节拍加分、原创配乐。
+V2.1.0：体验与稳定性优化，更新为 Vibe Lab 预编译导出工程。
+
+（V1.0.0 首个版本：三个关卡（含 Boss 战）、星级评价、灯塔能量机制、节拍加分、原创配乐。）
 
 ## 素材文件（本目录）
 

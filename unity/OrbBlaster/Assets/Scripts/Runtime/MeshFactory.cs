@@ -170,6 +170,53 @@ namespace OrbBlaster
             return b;
         }
 
+        static void Bead(MeshBuilder b, Vector3 p, float r)
+        {
+            b.Append(SphereB(0.5f, 6, 8), Matrix4x4.TRS(p, Quaternion.identity, Vector3.one * (r * 2f)), new Color32(25, 25, 45, 255));
+        }
+
+        /// <summary>Cartoon seahorse, upright, facing +Z, about 1 unit tall.</summary>
+        public static Mesh Seahorse()
+        {
+            var b = new MeshBuilder();
+            var body = new[]
+            {
+                new Vector3(0, 0.40f, 0.10f), new Vector3(0, 0.30f, 0.07f), new Vector3(0, 0.18f, 0.03f), new Vector3(0, 0.05f, 0f),
+                new Vector3(0, -0.08f, 0.02f), new Vector3(0, -0.20f, 0.07f), new Vector3(0, -0.30f, 0.05f), new Vector3(0, -0.35f, -0.04f),
+                new Vector3(0, -0.29f, -0.12f), new Vector3(0, -0.20f, -0.10f),
+            };
+            Tube(b, body, 0.115f, 0.02f, 12, White, White);
+            b.Append(SphereB(0.5f, 10, 14), Matrix4x4.TRS(new Vector3(0, 0.46f, 0.15f), Quaternion.identity, new Vector3(0.24f, 0.22f, 0.26f)));
+            Tube(b, new[] { new Vector3(0, 0.45f, 0.24f), new Vector3(0, 0.44f, 0.36f) }, 0.05f, 0.036f, 8, White, White); // snout
+            Bead(b, new Vector3(0.075f, 0.5f, 0.2f), 0.028f); Bead(b, new Vector3(-0.075f, 0.5f, 0.2f), 0.028f);
+            b.Append(SphereB(0.5f, 8, 10), Matrix4x4.TRS(new Vector3(0, 0.1f, -0.07f), Quaternion.identity, new Vector3(0.03f, 0.3f, 0.2f)), new Color32(255, 255, 255, 255)); // fin
+            return b.ToMesh("Seahorse");
+        }
+
+        /// <summary>Round-shelled sea turtle facing +Z, about 1 unit long.</summary>
+        public static Mesh Turtle()
+        {
+            var b = new MeshBuilder();
+            var shell = SphereB(0.5f, 12, 18, new Vector3(1f, 0.62f, 1.15f));
+            for (int i = 0; i < shell.V.Count; i++) // painted scutes: alternate light and dark patches on the upper shell
+            {
+                var v = shell.V[i];
+                float k = Mathf.Sin(v.x * 14f) * Mathf.Sin(v.z * 14f);
+                byte c = (byte)(v.y > 0.02f ? (k > 0f ? 255 : 215) : 200);
+                shell.C[i] = new Color32(c, c, c, 255);
+            }
+            b.Append(shell, Matrix4x4.TRS(new Vector3(0, 0.12f, 0), Quaternion.identity, Vector3.one));
+            var skin = new Color32(235, 255, 235, 255);
+            b.Append(SphereB(0.5f, 8, 12), Matrix4x4.TRS(new Vector3(0, 0.05f, 0.58f), Quaternion.identity, new Vector3(0.3f, 0.26f, 0.32f)), skin);
+            Bead(b, new Vector3(0.09f, 0.1f, 0.7f), 0.028f); Bead(b, new Vector3(-0.09f, 0.1f, 0.7f), 0.028f);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                b.Append(SphereB(0.5f, 8, 12), Matrix4x4.TRS(new Vector3(s * 0.46f, 0.03f, 0.22f), Quaternion.Euler(0, s * -30f, s * 12f), new Vector3(0.42f, 0.08f, 0.22f)), skin);
+                b.Append(SphereB(0.5f, 8, 12), Matrix4x4.TRS(new Vector3(s * 0.34f, 0.03f, -0.33f), Quaternion.Euler(0, s * 25f, s * 8f), new Vector3(0.26f, 0.07f, 0.16f)), skin);
+            }
+            return b.ToMesh("Turtle");
+        }
+
         /// <summary>Lumpy cartoon rock.</summary>
         public static MeshBuilder RockB(int seed, Color32 col)
         {

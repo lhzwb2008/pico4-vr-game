@@ -25,6 +25,10 @@ namespace OrbBlaster
             return t;
         }
 
+        /// <summary>Soft across the width, uniform along the length: for laser-like beams on LineRenderers.</summary>
+        public static Texture2D BeamTex => beam != null ? beam : (beam = Make(32, (x, y) => Mathf.Pow(Mathf.Clamp01(1f - Mathf.Abs(y)), 1.5f)));
+        static Texture2D beam;
+
         public static Texture2D SoftTex => soft != null ? soft : (soft = Make(64, (x, y) => Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(x * x + y * y)), 2.2f)));
         /// <summary>Cartoon bubble: bright ring with a highlight.</summary>
         public static Texture2D BubbleTex => bubble != null ? bubble : (bubble = Make(64, (x, y) =>

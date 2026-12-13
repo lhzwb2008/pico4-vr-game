@@ -3,8 +3,6 @@ using UnityEngine;
 
 namespace OrbBlaster
 {
-    public enum OrbKind { Murk = 0, Gold = 1, Jelly = 2, Shield = 3, Splitter = 4 }
-
     /// <summary>Colour script for one depth of the sea, in a soft hand-painted cartoon style.</summary>
     public sealed class Palette
     {
@@ -20,16 +18,13 @@ namespace OrbBlaster
 
     public sealed class LevelDef
     {
-        public string ZhName, EnName, ZhStory, EnStory, ZhWin, EnWin, ZhHint, EnHint;
+        public string ZhName, EnName, ZhStory, EnStory, ZhWin, EnWin;
+        public string ZhTipXR, EnTipXR, ZhTipPtr, EnTipPtr;   // how-to line (headset / browser)
         public bool Boss;
-        public float Duration;                 // seconds (ignored for boss)
-        public int Goal;                       // score needed to clear (1 star); 1.5x = 2 stars, 2x = 3 stars
-        public float SpeedBase, SpeedGain;     // radial speed in m/s, grows with progress
-        public float ActiveStart, ActiveEnd;   // max simultaneous orbs
-        public float IntervalStart, IntervalEnd;
-        public float GoldAt = -1, JellyAt = -1, ShieldAt = -1, SplitAt = -1; // seconds when a kind unlocks, -1 = never
-        public float PGold, PJelly, PShield, PSplit;                          // spawn probability once unlocked
-        public float Arc;                                                     // sideways curve (radians) for flight paths
+        public int Goal;               // number of friends to wake (a mote counts a quarter); ignored for the boss
+        public int MaxDim;             // sleeping creatures drifting around at once
+        public float SpawnGap;         // seconds between new sleepers
+        public int[] Mix;              // spawn weights: Sprite, Fish, Jelly, Seahorse, Turtle
         public Palette Pal;
     }
 
@@ -90,41 +85,39 @@ namespace OrbBlaster
                 new LevelDef
                 {
                     ZhName = "浅海晨光", EnName = "Shallow Dawn",
-                    ZhStory = "暗潮悄悄漫过浅海，珊瑚失去了颜色。\n作为最后的萤光守护者，用你的光唤醒它们吧。",
-                    EnStory = "The Murk has crept over the shallows and the coral has lost its colour.\nAs the last Lightkeeper, wake it with your light.",
-                    ZhHint = "击碎气呼呼的暗影泡泡；别打粉色小水母，让它们游回灯塔。",
-                    EnHint = "Pop the grumpy Murk bubbles. Spare the pink jellies, they heal the Beacon.",
-                    ZhWin = "晨光回到了浅海，珊瑚又笑了。", EnWin = "Dawn has returned, and the coral smiles again.",
-                    Duration = 60f, Goal = 500, SpeedBase = 0.42f, SpeedGain = 0.5f,
-                    ActiveStart = 3, ActiveEnd = 6, IntervalStart = 1.4f, IntervalEnd = 0.85f,
-                    GoldAt = 15f, PGold = 0.12f, JellyAt = 25f, PJelly = 0.10f,
-                    Arc = 0f, Pal = p1,
+                    ZhStory = "海水很安静，小伙伴们都睡着了，珊瑚也失去了颜色。\n它们只是需要一点能量。用你的光，一团一团送给它们吧。",
+                    EnStory = "The water is quiet. Your little friends are asleep and the coral has lost its colour.\nThey only need a little energy. Send them your light, one pulse at a time.",
+                    ZhTipXR = "扣动扳机，送一团光给沉睡的小伙伴。要连着送好几次，它才会醒来。",
+                    EnTipXR = "Pull the trigger to send a pulse of light to a sleeping friend. It takes several pulses in a row to wake it.",
+                    ZhTipPtr = "点击鼠标左键，送一团光给沉睡的小伙伴。要连着送好几次，它才会醒来。",
+                    EnTipPtr = "Click to send a pulse of light to a sleeping friend. It takes several pulses in a row to wake it.",
+                    ZhWin = "晨光回到了浅海，大家都醒啦。", EnWin = "Dawn is back in the shallows. Everyone is awake.",
+                    Goal = 14, MaxDim = 6, SpawnGap = 2.8f, Mix = new[] { 40, 40, 20, 0, 0 }, Pal = p1,
                 },
                 new LevelDef
                 {
                     ZhName = "暮光珊瑚礁", EnName = "Twilight Reef",
-                    ZhStory = "暮光带的珊瑚礁一片寂静。更大的暗影泡泡裹着护盾，还会一分为二。\n别慌，跟着音乐的节拍，一个一个来。",
-                    EnStory = "The reef in the twilight zone has gone quiet. Bigger bubbles wear shields and split in two.\nStay calm, follow the beat of the music, one at a time.",
-                    ZhHint = "带护盾的泡泡要打两下；紫色泡泡会分裂。踩着节拍开火有加分！",
-                    EnHint = "Shielded bubbles take two hits. Purple ones split. Fire on the beat for a bonus!",
-                    ZhWin = "珊瑚礁重新亮起，像一片星空。", EnWin = "The reef glows again, like a field of stars.",
-                    Duration = 75f, Goal = 1200, SpeedBase = 0.5f, SpeedGain = 0.55f,
-                    ActiveStart = 4, ActiveEnd = 9, IntervalStart = 1.1f, IntervalEnd = 0.55f,
-                    GoldAt = 10f, PGold = 0.10f, JellyAt = 20f, PJelly = 0.09f,
-                    ShieldAt = 8f, PShield = 0.20f, SplitAt = 18f, PSplit = 0.16f,
-                    Arc = 0.35f, Pal = p2,
+                    ZhStory = "暮光里的珊瑚礁睡得更沉。海马和海龟慢悠悠地飘着，等着被你轻轻叫醒。\n跟着音乐，慢慢来。",
+                    EnStory = "The reef sleeps more deeply in the twilight. Seahorses and turtles drift by, waiting to be woken.\nFollow the music. Take it slow.",
+                    ZhTipXR = "海马和海龟更大，需要更多的光。不急，一团一团地送。",
+                    EnTipXR = "Seahorses and turtles are bigger and need more light. No hurry, one pulse at a time.",
+                    ZhTipPtr = "海马和海龟更大，需要更多的光。不急，一团一团地送。",
+                    EnTipPtr = "Seahorses and turtles are bigger and need more light. No hurry, one pulse at a time.",
+                    ZhWin = "珊瑚礁亮起来了，像一片安静的星空。", EnWin = "The reef glows like a quiet field of stars.",
+                    Goal = 18, MaxDim = 8, SpawnGap = 2.5f, Mix = new[] { 20, 25, 15, 20, 20 }, Pal = p2,
                 },
                 new LevelDef
                 {
-                    ZhName = "深渊鮟鱇", EnName = "The Abyssal Angler",
-                    ZhStory = "深渊里亮起一盏冰冷的钓灯。深渊鮟鱇吞下了海里最后的光。\n等它的钓灯发亮时，用你的光击中它。",
-                    EnStory = "Deep below, a cold lure flickers. The Abyssal Angler has swallowed the last light of the sea.\nWhen its lure glows, strike it with your light.",
-                    ZhHint = "钓灯发亮时才能打；其余时间击碎它吐出的暗影泡泡。",
-                    EnHint = "Only hit the lure while it glows. Otherwise, pop the bubbles it spits out.",
-                    ZhWin = "鮟鱇化作一头温柔的光鲸，游向海面。整片深海，重新亮了。",
-                    EnWin = "The Angler becomes a gentle whale of light and swims to the surface. The whole ocean glows again.",
-                    Boss = true, Duration = 0f, Goal = 0,
-                    Pal = p3,
+                    ZhName = "孤独的鮟鱇", EnName = "The Lonely Angler",
+                    ZhStory = "深渊里住着一只孤独的鮟鱇，它的小灯很久没有亮过了。\n用你的光，陪陪它，让它暖起来。",
+                    EnStory = "A lonely angler lives in the deep. Its little lantern has not glowed for a very long time.\nKeep it company with your light, and help it warm up.",
+                    ZhTipXR = "往它的小灯送一团团光。多送一些，它会一点点暖起来，不用急。",
+                    EnTipXR = "Send pulses of light to its little lantern. A few at a time, and it will slowly warm up.",
+                    ZhTipPtr = "点击鼠标左键，往它的小灯送一团团光。不用急。",
+                    EnTipPtr = "Click to send pulses of light to its little lantern. No hurry.",
+                    ZhWin = "鮟鱇的灯亮了。它变成了一头温柔的光鲸，带着整片海，游向海面。\n谢谢你，萤光守护者。",
+                    EnWin = "The angler's lantern glows. It becomes a gentle whale of light and carries the whole sea up to the surface.\nThank you, Lightkeeper.",
+                    Boss = true, Goal = 0, MaxDim = 5, SpawnGap = 3.5f, Mix = new[] { 40, 30, 30, 0, 0 }, Pal = p3,
                 },
             };
         }

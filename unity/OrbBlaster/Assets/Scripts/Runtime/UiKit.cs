@@ -19,6 +19,10 @@ namespace OrbBlaster
             }
         }
 
+        // Soft "sticker" theme: cream panels, deep teal ink, pink and honey accents.
+        public const string Ink = "#2c5d73", InkSoft = "#5f8ea3", Pink = "#e8789c", Honey = "#d98a2b", Teal = "#27a79e", Sky = "#4b9fd0";
+        public static readonly Color Cream = new Color(1f, 0.975f, 0.93f, 0.97f);
+
         static Sprite round;
         /// <summary>9-sliced rounded "sticker" panel: soft fill with a brighter rim.</summary>
         public static Sprite Round
@@ -127,8 +131,13 @@ namespace OrbBlaster
             this.pxWidth = pxWidth;
             var cv = UiKit.MakeCanvas(name, new Vector2(pxWidth, 400f), widthMeters, new Vector2(0.5f, 1f));
             Root = cv.transform;
-            bg = UiKit.Panel(Root, "Bg", Vector2.zero, new Vector2(pxWidth, 400f), new Color(0.04f, 0.3f, 0.42f, 0.88f),
+            bg = UiKit.Panel(Root, "Bg", Vector2.zero, new Vector2(pxWidth, 400f), UiKit.Cream,
                                  new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            // three little bubbles in the corner
+            var topLeft = new Vector2(0f, 1f);
+            UiKit.Panel(Root, "Dot1", new Vector2(34f, -32f), new Vector2(26f, 26f), UiKit.Hex("#ffb3c8"), topLeft, new Vector2(0.5f, 0.5f));
+            UiKit.Panel(Root, "Dot2", new Vector2(68f, -32f), new Vector2(20f, 20f), UiKit.Hex("#ffd98a"), topLeft, new Vector2(0.5f, 0.5f));
+            UiKit.Panel(Root, "Dot3", new Vector2(97f, -32f), new Vector2(14f, 14f), UiKit.Hex("#9fe3d6"), topLeft, new Vector2(0.5f, 0.5f));
             Root.gameObject.SetActive(false);
         }
 
@@ -175,106 +184,64 @@ namespace OrbBlaster
         }
     }
 
-    /// <summary>Score, combo, timer and energy shown above the play area, plus the boss health bar.</summary>
+    /// <summary>A small calm pill above the play area: level name, a soft progress bar and the number of friends.</summary>
     public sealed class PlayHud
     {
         readonly Camera cam;
-        readonly Canvas main, boss;
-        readonly Text scoreVal, comboVal, levelName, timeText, bossName, bossHp;
-        readonly Image timeFill, bossFill;
-        readonly Image[] pearls = new Image[5];
-        readonly RectTransform timeTrack;
-        static readonly Vector3 MainPos = new Vector3(0f, 3.2f, 4.6f);
-        static readonly Vector3 BossPos = new Vector3(0f, 4.35f, 4.6f);
-        float lastScore = -1, lastCombo = -1;
+        readonly Canvas main;
+        readonly Text levelName, friends, pct;
+        readonly Image fill;
+        static readonly Vector3 MainPos = new Vector3(0f, 3.3f, 4.6f);
+        const float BarW = 520f;
+        int lastFriends = -1, lastPct = -1;
 
         public PlayHud(Camera cam)
         {
             this.cam = cam;
-            main = UiKit.MakeCanvas("PlayHud", new Vector2(1200f, 300f), 3.4f, new Vector2(0.5f, 0.5f));
+            main = UiKit.MakeCanvas("PlayHud", new Vector2(1200f, 190f), 3.0f, new Vector2(0.5f, 0.5f));
             var r = main.transform;
-            UiKit.Panel(r, "Bg", Vector2.zero, new Vector2(1200f, 300f), new Color(0.04f, 0.3f, 0.42f, 0.8f));
-            UiKit.MakeText(r, "ScoreLbl", 40, new Vector2(-400f, 100f), new Vector2(360f, 50f), TextAnchor.MiddleCenter, UiKit.Hex("#8fb9d6")).text = "分数 Score";
-            scoreVal = UiKit.MakeText(r, "Score", 96, new Vector2(-400f, 10f), new Vector2(360f, 120f), TextAnchor.MiddleCenter, Color.white);
-            UiKit.MakeText(r, "ComboLbl", 40, new Vector2(400f, 100f), new Vector2(360f, 50f), TextAnchor.MiddleCenter, UiKit.Hex("#8fb9d6")).text = "连击 Combo";
-            comboVal = UiKit.MakeText(r, "Combo", 96, new Vector2(400f, 10f), new Vector2(360f, 120f), TextAnchor.MiddleCenter, Color.white);
-            levelName = UiKit.MakeText(r, "Level", 40, new Vector2(0f, 100f), new Vector2(440f, 50f), TextAnchor.MiddleCenter, UiKit.Hex("#bfe9ff"));
-            var track = UiKit.Panel(r, "TimeTrack", new Vector2(0f, 40f), new Vector2(380f, 20f), new Color(1f, 1f, 1f, 0.15f));
-            timeTrack = track.rectTransform;
-            timeFill = UiKit.Panel(track.transform, "Fill", Vector2.zero, new Vector2(380f, 20f), UiKit.Hex("#5fe3d0"),
-                                       new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
-            timeText = UiKit.MakeText(r, "Time", 40, new Vector2(0f, 4f), new Vector2(300f, 44f), TextAnchor.MiddleCenter, UiKit.Hex("#bfe9ff"));
-            UiKit.MakeText(r, "EnergyLbl", 38, new Vector2(-170f, -84f), new Vector2(300f, 44f), TextAnchor.MiddleRight, UiKit.Hex("#8fb9d6")).text = "能量 Energy";
-            for (int i = 0; i < 5; i++)
-                pearls[i] = UiKit.Panel(r, "Pearl" + i, new Vector2(-10f + i * 48f, -84f), new Vector2(38f, 38f), Color.white);
-
-            boss = UiKit.MakeCanvas("BossHud", new Vector2(1200f, 150f), 3.4f, new Vector2(0.5f, 0.5f));
-            var b = boss.transform;
-            UiKit.Panel(b, "Bg", Vector2.zero, new Vector2(1200f, 150f), new Color(0.12f, 0.12f, 0.3f, 0.75f));
-            bossName = UiKit.MakeText(b, "Name", 38, new Vector2(0f, 38f), new Vector2(1100f, 56f), TextAnchor.MiddleCenter, UiKit.Hex("#ffe9b0"));
-            bossName.text = "深渊鮟鱇 The Abyssal Angler";
-            var bt = UiKit.Panel(b, "Track", new Vector2(0f, -20f), new Vector2(1000f, 26f), new Color(1f, 1f, 1f, 0.15f));
-            bossFill = UiKit.Panel(bt.transform, "Fill", Vector2.zero, new Vector2(1000f, 26f), UiKit.Hex("#ff9f6b"),
-                                       new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
-            bossHp = UiKit.MakeText(b, "Hp", 32, new Vector2(0f, -56f), new Vector2(400f, 36f), TextAnchor.MiddleCenter, UiKit.Hex("#bfe9ff"));
+            UiKit.Panel(r, "Bg", Vector2.zero, new Vector2(1200f, 190f), UiKit.Cream);
+            levelName = UiKit.MakeText(r, "Level", 44, new Vector2(0f, 48f), new Vector2(1100f, 64f), TextAnchor.MiddleCenter, UiKit.Hex(UiKit.Ink));
+            var track = UiKit.Panel(r, "Track", new Vector2(-10f, -34f), new Vector2(BarW, 30f), new Color(0.2f, 0.55f, 0.65f, 0.22f));
+            fill = UiKit.Panel(track.transform, "Fill", Vector2.zero, new Vector2(BarW, 30f), UiKit.Hex("#ff9dbb"),
+                               new Vector2(0f, 0.5f), new Vector2(0f, 0.5f));
+            pct = UiKit.MakeText(r, "Pct", 34, new Vector2(330f, -34f), new Vector2(120f, 48f), TextAnchor.MiddleLeft, UiKit.Hex(UiKit.InkSoft));
+            friends = UiKit.MakeText(r, "Friends", 33, new Vector2(-440f, -34f), new Vector2(330f, 48f), TextAnchor.MiddleCenter, UiKit.Hex(UiKit.Pink));
             main.gameObject.SetActive(false);
-            boss.gameObject.SetActive(false);
         }
 
         public void Show(LevelDef def)
         {
             main.transform.position = MainPos;
-            boss.transform.position = BossPos;
             main.gameObject.SetActive(true);
-            boss.gameObject.SetActive(def.Boss);
-            levelName.text = def.ZhName + " " + def.EnName;
-            timeTrack.gameObject.SetActive(!def.Boss);
-            timeText.gameObject.SetActive(!def.Boss);
-            lastScore = lastCombo = -1;
+            levelName.text = def.ZhName + "  " + def.EnName;
+            lastFriends = lastPct = -1;
+            SetProgress(0f, def.Boss ? "温暖 Warmth" : "");
             Face();
         }
 
-        public void Hide() { main.gameObject.SetActive(false); boss.gameObject.SetActive(false); }
+        public void Hide() { main.gameObject.SetActive(false); }
 
-        public void SetScore(int score, int mult)
+        public void SetProgress(float p, string label = null)
         {
-            if (score != lastScore) { scoreVal.text = score.ToString(); lastScore = score; }
-            if (mult != lastCombo)
-            {
-                comboVal.text = "×" + mult;
-                comboVal.color = mult > 1 ? UiKit.Hex("#ffd36b") : Color.white;
-                lastCombo = mult;
-            }
+            p = Mathf.Clamp01(p);
+            fill.rectTransform.sizeDelta = new Vector2(Mathf.Max(30f, BarW * p), 30f);
+            int v = Mathf.RoundToInt(p * 100f);
+            if (v != lastPct) { pct.text = v + "%"; lastPct = v; }
         }
 
-        public void SetTime(float frac, float secondsLeft)
+        public void SetFriends(int n, bool roam)
         {
-            timeFill.rectTransform.sizeDelta = new Vector2(380f * Mathf.Clamp01(frac), 20f);
-            timeText.text = Mathf.CeilToInt(Mathf.Max(0f, secondsLeft)) + "s";
-        }
-
-        public void SetEnergy(int e)
-        {
-            for (int i = 0; i < 5; i++) pearls[i].color = i < e ? UiKit.Hex("#7ff3ff") : new Color(1f, 1f, 1f, 0.18f);
-        }
-
-        public void SetBoss(float hp01)
-        {
-            bossFill.rectTransform.sizeDelta = new Vector2(1000f * Mathf.Clamp01(hp01), 26f);
-            bossHp.text = Mathf.CeilToInt(hp01 * 100f) + "%";
+            if (n == lastFriends && !roam) return;
+            lastFriends = n;
+            friends.text = (roam ? "自由漫游 Free roam" : "朋友 Friends " + n);
         }
 
         public void Face()
         {
-            FaceOne(main.transform);
-            FaceOne(boss.transform);
-        }
-
-        void FaceOne(Transform t)
-        {
-            var look = t.position - cam.transform.position;
+            var look = main.transform.position - cam.transform.position;
             look.y *= 0.35f;
-            t.rotation = Quaternion.LookRotation(look);
+            main.transform.rotation = Quaternion.LookRotation(look);
         }
     }
 
@@ -293,6 +260,8 @@ namespace OrbBlaster
             for (int i = 0; i < count; i++)
             {
                 var t = UiKit.MakeText(cv.transform, "F" + i, 64, Vector2.zero, new Vector2(700f, 130f), TextAnchor.MiddleCenter, Color.white);
+                var ol = t.gameObject.AddComponent<Outline>();
+                ol.effectColor = new Color(0.1f, 0.3f, 0.4f, 0.55f); ol.effectDistance = new Vector2(3f, -3f);
                 t.gameObject.SetActive(false);
                 items.Add(new Item { T = t });
             }
