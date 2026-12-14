@@ -1,6 +1,10 @@
 # PICO 4 VR Game Lab
 
-研究如何用 AI 开发 PICO 4 游戏并上架 PICO 商店，附带一个可以直接在 PICO 4 上玩的 WebXR demo。
+研究如何用 AI 开发 PICO 4 游戏并上架 PICO 商店。包含：
+
+- 已提交的 Unity 游戏《深海萤光 Abyssal Glow》（`unity/OrbBlaster/`，素材在 `store/`）
+- **上架与参赛手册：[docs/pico-publishing-playbook.md](docs/pico-publishing-playbook.md)**（Vibe Lab、商店、比赛、合规、构建服务器流程、踩坑记录）
+- 一个可以直接在 PICO 4 上玩的 WebXR demo（早期原型，下文）
 
 - 调研报告：[docs/research.md](docs/research.md)（技术路线、AI 工具链、上架流程、赚钱方式、风险）
 - 给 AI 编程工具的项目说明：[AGENTS.md](AGENTS.md)
@@ -47,8 +51,12 @@ python3 -m http.server 8000 -d web
 ## 目录
 
 ```
-web/                 WebXR demo（index.html、main.js、vendor/three）
+unity/OrbBlaster/    Unity 6 游戏源码
+store/               商店 / Vibe Lab 素材和表单文本
+web/                 WebXR demo（index.html、main.js、vendor/three）和 privacy.html
 tools/serve_https.py 局域网 HTTPS 服务，自动生成自签名证书
+tools/vibelab_manifest.py  生成 Vibe Lab 需要的 .vibelab-prebuilt.json
+tools/server/        构建服务器上的 Unity 构建脚本备份
 docs/research.md     调研报告
 .github/workflows/   推送 web/ 后自动部署到 GitHub Pages
 ```

@@ -1,7 +1,14 @@
 # Instructions for AI coding agents
 
-This repo is a WebXR game prototype (`web/`) that runs in the PICO 4 browser, plus research notes (`docs/`).
-It is a web page, not a native PICO app: no Unity, no Android build, no bundler.
+This repo holds two things:
+1. The shipped game 《深海萤光 Abyssal Glow》: a Unity 6 project in `unity/OrbBlaster/` (native PICO APK), with
+ store assets in `store/` and build/upload helpers in `tools/`. **For anything about building, uploading, Vibe Lab,
+ the PICO store or the competition, read `docs/pico-publishing-playbook.md` first.** Unity is not installed locally;
+ builds run on the Linux server described there.
+2. An older WebXR prototype (`web/`) that runs in the PICO 4 browser, plus research notes (`docs/research.md`).
+ `web/privacy.html` is the privacy policy linked from the store listing: keep it and the Pages workflow.
+
+The rules below apply to the WebXR part (`web/`). It is a web page: no bundler.
 
 ## Working loop
 - All game code is in `web/main.js`. `web/index.html` holds the 2D landing card and the import map.
