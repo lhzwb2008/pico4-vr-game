@@ -42,9 +42,9 @@
 
 ## 3. 发新版本的标准流程
 
-1. 改 `AndroidBuild.cs` 里 `bundleVersion` 和 `bundleVersionCode`（版本号必须严格递增，商店比对 APK）。当前是 2.1.1 / 22。
+1. 改 `AndroidBuild.cs` 里 `bundleVersion` 和 `bundleVersionCode`（当前 2.1.1 / 22）（版本号必须严格递增，商店比对 APK）。当前是 2.1.1 / 22。
 2. 同步到服务器，运行 `rebuild_all.sh`，取回 `export/staging` 和 APK。
-3. 把 `export/staging` 覆盖进 `abyssal-glow-android`（保留 `.git`），**把 `launcher/build.gradle` 的 `applicationId` 和 `gradle.properties` 的 `unity.applicationId` 改成 `com.kakaluote.abyssalglow.vibelab`**（namespace 不要改）。
+3. 把 `export/staging` 覆盖进 `abyssal-glow-android`（rsync 时排除 `.git`、`.gitignore`、`README.md`、`.vibelab-prebuilt.json`，否则会被 `--delete` 删掉；还要删 `unityLibrary/.cxx`），**把 `launcher/build.gradle` 的 `applicationId` 和 `gradle.properties` 的 `unity.applicationId` 改成 `com.kakaluote.abyssalglow.vibelab`**（namespace 不要改）。
 4. 运行 `python3 tools/vibelab_manifest.py <导出目录> --unity 6000.0.85f2` 生成 `.vibelab-prebuilt.json`。
 5. 在服务器上跑一次 `:launcher:assembleRelease` 终验，提交并推送，记下 `git rev-parse HEAD`。
 6. Vibe Lab 后台点"重新提交"，填新的 Commit ID，点"已添加公钥"，勾选协议，提交审核。
@@ -65,7 +65,9 @@
 - 私有仓库要加只读 Deploy Key（标题 `PICO Vibe Lab`，后台会显示公钥）。**每次重新提交都要再点一次"已添加公钥"**，否则点提交没反应。
 - **包名全平台唯一**：如果你已经在开发者后台创建了同包名的商店应用，Vibe Lab 会报"作品包名已被占用"。解决：Vibe Lab 用带后缀的包名（见上面第 3 步）。
 - 提交需要勾选所有协议复选框，否则提示"请阅读提交须知并同意…"。
-- 被拒后点"拒绝原因"可看到日志和 AI 解析。自动打包校验几分钟内出结果；通过后进入人工内容审核，约 1 天。人工审核会拒绝的典型原因：**应用安装后是默认 Unity 图标**（审核附件是头显里的截图）。
+- 被拒后点"拒绝原因"可看到日志和 AI 解析；人工审核的拒绝原因会附一张头显主页截图。
+- 自动打包通过后还有人工审核（约 1 天内）：检查安装后的图标等。**必须设置应用图标**，否则是 Unity 默认 logo 会被拒。图标在 `AndroidBuild.ConfigureIcons()` 里设置，素材在 `unity/OrbBlaster/Assets/Icons/`（Unity API 坑：`PlatformIcon.layerCount` 初始为 0，要用 `maxLayerCount`；`GetSupportedIconKindsForPlatform` 的参数是 `BuildTargetGroup`）。导出后检查 `launcher/src/main/res/mipmap-*` 里有多个密度的图标，而不是只有 mdpi 的 96px Unity logo。
+- 重新提交时要同步改"版本名称"、"版本说明"，Commit ID 用新 commit。自动打包校验几分钟内出结果；通过后进入人工内容审核，约 1 天。人工审核会拒绝的典型原因：**应用安装后是默认 Unity 图标**（审核附件是头显里的截图）。
 - 应用图标：必须在 `AndroidBuild.ConfigureIcons()` 里设置（`Assets/Icons/` 下三张 PNG，Adaptive/Round/Legacy 都要）。踩坑：`PlatformIcon.layerCount` 在未设置时是 0，要用 `maxLayerCount`；改完后用 `AndroidBuild.IconProbe` 先快速验证（约 10 秒），再跑完整构建。导出后检查 `launcher/src/main/res/mipmap-*` 里应有多种密度的 `app_icon.png`，只有 mdpi 一张 96px 就是默认图标。
 - 重新提交时要改：Commit ID、版本名称、版本说明，可在"审核备注"里说明修了什么。
 
