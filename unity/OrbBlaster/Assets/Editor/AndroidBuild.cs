@@ -22,8 +22,8 @@ public static class AndroidBuild
         BuildScripts.PrepareProject();
         PlayerSettings.companyName = "KakaLuote";
         PlayerSettings.productName = "深海萤光 Abyssal Glow";
-        PlayerSettings.bundleVersion = "2.1.0";
-        PlayerSettings.Android.bundleVersionCode = 21;
+        PlayerSettings.bundleVersion = "2.1.1";
+        PlayerSettings.Android.bundleVersionCode = 22;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageId);
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -41,10 +41,40 @@ public static class AndroidBuild
         QualitySettings.vSyncCount = 0;
         QualitySettings.shadows = ShadowQuality.Disable;
         SetInputHandlerBoth();
+        ConfigureIcons();
         ConfigureXR();
         AssetDatabase.SaveAssets();
         Debug.Log("[AndroidBuild] Configure OK");
     }
+
+    // App launcher icon. Without this the installed app shows the default Unity logo (Vibe Lab review rejected 2.1.0 for it).
+    static void ConfigureIcons()
+    {
+        const string dir = "Assets/Icons/";
+        foreach (var f in new[] { "icon_full.png", "icon_adaptive_bg.png", "icon_adaptive_fg.png" })
+            AssetDatabase.ImportAsset(dir + f, ImportAssetOptions.ForceSynchronousImport);
+        var full = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "icon_full.png");
+        var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "icon_adaptive_bg.png");
+        var fg = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "icon_adaptive_fg.png");
+        if (full == null || bg == null || fg == null) throw new Exception("App icon textures missing under " + dir);
+        var target = NamedBuildTarget.Android;
+        foreach (var kind in PlayerSettings.GetSupportedIconKindsForPlatform(BuildTargetGroup.Android))
+        {
+            string name = kind.ToString();
+            if (name.Contains("Monochrome")) continue;
+            var icons = PlayerSettings.GetPlatformIcons(target, kind);
+            foreach (var icon in icons)
+            {
+                if (name.Contains("Adaptive") && icon.maxLayerCount >= 2) { icon.SetTexture(bg, 0); icon.SetTexture(fg, 1); }
+                else for (int l = 0; l < Mathf.Max(1, icon.maxLayerCount); l++) icon.SetTexture(full, l);
+            }
+            PlayerSettings.SetPlatformIcons(target, kind, icons);
+            var back = PlayerSettings.GetPlatformIcons(target, kind);
+            Debug.Log("[AndroidBuild] Icons set: " + name + " x" + icons.Length + " layers=" + back[0].layerCount + " max=" + back[0].maxLayerCount + " tex0=" + (back[0].GetTexture(0) != null) + " size=" + back[0].width);
+        }
+    }
+
+    public static void IconProbe() { Configure(); }
 
     // Legacy Input (mouse/touch in browser builds) and the Input System (used by the PICO SDK) both active.
     static void SetInputHandlerBoth()

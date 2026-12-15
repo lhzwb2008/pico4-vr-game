@@ -2,12 +2,12 @@
 
 写给下一个 agent：这份文档记录了 2026-12-13 到 12-14 把一个 Unity 游戏提交到 PICO Space Program 2026、Vibe Lab 和 PICO 商店的完整过程、踩过的坑和已查清的规则。用户说中文，回复用中文。
 
-## 1. 当前状态（2026-12-14）
+## 1. 当前状态（2026-12-15）
 
 | 渠道 | 状态 | 入口 |
 |---|---|---|
-| Vibe Lab（中国大陆） | v2.1.0 审核中，第二次提交（第一次因包名被占用被拒） | https://developer-cn.picoxr.com/vibelab/myapp |
-| PICO 商店（全球，免费） | v2.1.0 已提交审核，约 5–7 个工作日 | https://developer-cn.picoxr.com/newconsole/organization/7717911464387952703/overview/7718765663950716962/7718766950306054184 |
+| Vibe Lab（中国大陆） | v2.1.1 审核中（第三次提交）。v1.0.0 缺预编译清单被拒；v2.1.0 先因包名被占用被拒，再因"安装后是默认 Unity 图标"被人工拒绝 | https://developer-cn.picoxr.com/vibelab/myapp |
+| PICO 商店（全球，免费） | v2.1.0 审核已通过（12-15 15:47），状态"即将上架"，发布时间选的"审核通过后尽快发布"，会自动上线，不用手动点发布。注意这个 APK 里仍是默认 Unity 图标；2.1.1 的 APK 在 `~/unity-dl/apk/AbyssalGlow-2.1.1.apk`，如要更新商店版本需新建更新版本 | https://developer-cn.picoxr.com/newconsole/organization/7717911464387952703/overview/7718765663950716962/7718766950306054184 |
 | 比赛 Space Program 2026 | 已报名，凭证 PICO-AD9086E1C2；截止 2026-12-19 09:00（UTC+8） | https://spaceprogram-cn.picoxr.com/ |
 | 大陆商店 | 没有发，原因见第 6 节 | - |
 
@@ -42,7 +42,7 @@
 
 ## 3. 发新版本的标准流程
 
-1. 改 `AndroidBuild.cs` 里 `bundleVersion` 和 `bundleVersionCode`（版本号必须严格递增，商店比对 APK）。
+1. 改 `AndroidBuild.cs` 里 `bundleVersion` 和 `bundleVersionCode`（版本号必须严格递增，商店比对 APK）。当前是 2.1.1 / 22。
 2. 同步到服务器，运行 `rebuild_all.sh`，取回 `export/staging` 和 APK。
 3. 把 `export/staging` 覆盖进 `abyssal-glow-android`（保留 `.git`），**把 `launcher/build.gradle` 的 `applicationId` 和 `gradle.properties` 的 `unity.applicationId` 改成 `com.kakaluote.abyssalglow.vibelab`**（namespace 不要改）。
 4. 运行 `python3 tools/vibelab_manifest.py <导出目录> --unity 6000.0.85f2` 生成 `.vibelab-prebuilt.json`。
@@ -65,7 +65,9 @@
 - 私有仓库要加只读 Deploy Key（标题 `PICO Vibe Lab`，后台会显示公钥）。**每次重新提交都要再点一次"已添加公钥"**，否则点提交没反应。
 - **包名全平台唯一**：如果你已经在开发者后台创建了同包名的商店应用，Vibe Lab 会报"作品包名已被占用"。解决：Vibe Lab 用带后缀的包名（见上面第 3 步）。
 - 提交需要勾选所有协议复选框，否则提示"请阅读提交须知并同意…"。
-- 被拒后点"拒绝原因"可看到日志和 AI 解析。
+- 被拒后点"拒绝原因"可看到日志和 AI 解析。自动打包校验几分钟内出结果；通过后进入人工内容审核，约 1 天。人工审核会拒绝的典型原因：**应用安装后是默认 Unity 图标**（审核附件是头显里的截图）。
+- 应用图标：必须在 `AndroidBuild.ConfigureIcons()` 里设置（`Assets/Icons/` 下三张 PNG，Adaptive/Round/Legacy 都要）。踩坑：`PlatformIcon.layerCount` 在未设置时是 0，要用 `maxLayerCount`；改完后用 `AndroidBuild.IconProbe` 先快速验证（约 10 秒），再跑完整构建。导出后检查 `launcher/src/main/res/mipmap-*` 里应有多种密度的 `app_icon.png`，只有 mdpi 一张 96px 就是默认图标。
+- 重新提交时要改：Commit ID、版本名称、版本说明，可在"审核备注"里说明修了什么。
 
 ## 5. 新版开发者后台（商店）要点
 
