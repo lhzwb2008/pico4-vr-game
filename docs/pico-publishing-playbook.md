@@ -8,10 +8,11 @@
 |---|---|---|
 | Vibe Lab（中国大陆） | v2.1.1 审核中（第三次提交）。v1.0.0 缺预编译清单被拒；v2.1.0 先因包名被占用被拒，再因"安装后是默认 Unity 图标"被人工拒绝 | https://developer-cn.picoxr.com/vibelab/myapp |
 | PICO 商店（全球，免费） | v2.1.0 审核已通过（12-15 15:47），状态"即将上架"，发布时间选的"审核通过后尽快发布"，会自动上线，不用手动点发布。注意这个 APK 里仍是默认 Unity 图标；2.1.1 的 APK 在 `~/unity-dl/apk/AbyssalGlow-2.1.1.apk`，如要更新商店版本需新建更新版本 | https://developer-cn.picoxr.com/newconsole/organization/7717911464387952703/overview/7718765663950716962/7718766950306054184 |
-| 比赛 Space Program 2026 | 已报名，凭证 PICO-AD9086E1C2；截止 2026-12-19 09:00（UTC+8） | https://spaceprogram-cn.picoxr.com/ |
+| 比赛 Space Program 2026 | 已报名并已出现在官网"已提交作品名单"，凭证 PICO-AD9086E1C2；截止 2026-12-19 09:00（UTC+8） | https://spaceprogram-cn.picoxr.com/ |
 | 大陆商店 | 没有发，原因见第 6 节 | - |
 
-待办：Vibe Lab 审核通过后，在比赛后台用最新 Commit ID 重新提交一次（重复提交会覆盖）。作品说明要写清"相对历史版本的迭代"。
+比赛"提交作品"表单只有手机号、作品名称、GitHub 链接、是否已提交 Vibe Lab 四项，不填 Commit ID；同名或同 GitHub 链接再次提交会覆盖。比赛要求的参赛标识是 **Vibe Lab 作品描述最前面加"【PICO Space Program 参赛作品】"**（不是改作品名），我们的描述已经有。官网首页可搜索"已提交作品名单"确认收录。
+Vibe Lab 审核没有邮件，只有 Creator Center 右上角铃铛的站内通知；商店审核会发邮件到联系邮箱。
 
 关键标识：
 - 应用名《深海萤光 Abyssal Glow》，商店包名 `com.kakaluote.abyssalglow`，Vibe Lab 包名 `com.kakaluote.abyssalglow.vibelab`。
